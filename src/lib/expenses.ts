@@ -17,16 +17,6 @@ export function getExpenseCategoryLabels(
   };
 }
 
-// Every amount in the app is in this currency.
-export const CURRENCY = "USD";
-
-export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: CURRENCY,
-  }).format(amount);
-}
-
 // "all" (or nothing) means no filter. Used by the Expenses table and the CSV
 // export, so both filter the same way.
 export type ExpenseFilters = { category?: string };

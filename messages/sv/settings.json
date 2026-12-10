@@ -16,6 +16,10 @@
   "companyName": {
     "label": "Företagsnamn"
   },
+  "currency": {
+    "label": "Valuta",
+    "hint": "Alla belopp i appen visas i den här valutan. Belopp som redan har angetts behåller sitt värde; bara den visade valutan ändras."
+  },
   "password": {
     "title": "Lösenord",
     "description": "Ange ditt nuvarande lösenord för att välja ett nytt.",
@@ -29,13 +33,14 @@
   },
   "company": {
     "title": "Företag",
-    "description": "Hela teamet ser företagsnamnet."
+    "description": "Hela teamet ser företagsnamnet och valutan."
   },
   "errors": {
     "notSignedIn": "Din session har gått ut. Logga in igen.",
     "notAllowed": "Endast administratörer kan ändra företagsnamnet.",
     "invalidName": "Ange ett namn på högst 100 tecken.",
     "invalidCompanyName": "Ange ett företagsnamn på högst 100 tecken.",
-    "generic": "Det gick inte att spara. Försök igen."
+    "generic": "Det gick inte att spara. Försök igen.",
+    "notAllowedCurrency": "Endast administratörer kan ändra valutan."
   }
 }

@@ -46,17 +46,20 @@ export type Database = {
       companies: {
         Row: {
           created_at: string;
+          currency: string;
           id: string;
           name: string;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          currency?: string;
           id?: string;
           name: string;
         };
         Update: {
           created_at?: string;
+          currency?: string;
           id?: string;
           name?: string;
         };

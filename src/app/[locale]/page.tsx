@@ -14,6 +14,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { DEFAULT_CURRENCY } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
 const features = [
@@ -114,7 +115,12 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 { label: tShell("overview.stats.openMaintenance"), value: "5" },
                 {
                   label: tShell("overview.stats.expensesThisMonth"),
-                  value: "$4,210",
+                  // Sample figure, in the default currency and the page's locale.
+                  value: new Intl.NumberFormat(locale, {
+                    style: "currency",
+                    currency: DEFAULT_CURRENCY,
+                    maximumFractionDigits: 0,
+                  }).format(4210),
                 },
               ]}
             />

@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 import { isExportDataset } from "@/lib/export";
 import { buildExport } from "@/lib/export-datasets";
+import { getCurrentProfile } from "@/lib/supabase/queries";
 import { createClient } from "@/lib/supabase/server";
 
 // CSV download of a dashboard list, e.g. /dashboard/export/expenses?category=fuel.
@@ -21,11 +22,11 @@ export async function GET(
     ? requested
     : routing.defaultLocale;
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
+  const [supabase, profile] = await Promise.all([
+    createClient(),
+    getCurrentProfile(),
+  ]);
+  if (!profile) {
     return new Response("Unauthorized", { status: 401 });
   }
 
@@ -34,6 +35,7 @@ export async function GET(
     csv = await buildExport(dataset, {
       supabase,
       locale,
+      currency: profile.currency,
       params: request.nextUrl.searchParams,
     });
   } catch (error) {

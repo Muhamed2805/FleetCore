@@ -1,8 +1,9 @@
 import { cache } from "react";
 
+import { toCurrency } from "@/lib/currency";
 import { createClient } from "@/lib/supabase/server";
 
-// The profile and the company name in one round trip. Cached per request,
+// The profile and its company (name, currency) in one round trip. Cached per request,
 // so the layout and the page share it.
 export const getCurrentProfile = cache(async function getCurrentProfile() {
   const supabase = await createClient();
@@ -17,7 +18,7 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, role, company_id, company:companies!profiles_company_id_fkey(name)"
+      "id, full_name, role, company_id, company:companies!profiles_company_id_fkey(name, currency)"
     )
     .eq("id", user.id)
     .single();
@@ -27,7 +28,12 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
   }
 
   const { company, ...rest } = profile;
-  return { ...rest, email: user.email, companyName: company?.name ?? null };
+  return {
+    ...rest,
+    email: user.email,
+    companyName: company?.name ?? null,
+    currency: toCurrency(company?.currency),
+  };
 });
 
 // Row level security limits notifications to the signed-in recipient, so

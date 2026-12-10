@@ -1,5 +1,10 @@
 // Lists that can be downloaded as CSV from /dashboard/export/<dataset>.
-export const exportDatasets = ["vehicles", "maintenance", "expenses"] as const;
+export const exportDatasets = [
+  "vehicles",
+  "maintenance",
+  "expenses",
+  "fuel",
+] as const;
 
 export type ExportDataset = (typeof exportDatasets)[number];
 

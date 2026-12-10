@@ -4,6 +4,8 @@ import { Droplets, Fuel, Gauge, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { useFormatCurrency } from "@/components/currency-provider";
+import { ExportButton } from "@/components/dashboard/export-button";
 import { StatCard } from "@/components/dashboard/stat-card";
 import {
   FuelEntryFormDialog,
@@ -28,7 +30,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatCurrency } from "@/lib/expenses";
 import {
   computeConsumption,
   formatConsumption,
@@ -60,6 +61,7 @@ export function FuelLogTable({
   initialVehicleId?: string;
 }) {
   const t = useTranslations("fuel");
+  const formatCurrency = useFormatCurrency();
   const tCommon = useTranslations("common");
   const [vehicleFilter, setVehicleFilter] = useState(
     initialVehicleId && vehicles.some((v) => v.id === initialVehicleId)
@@ -122,20 +124,27 @@ export function FuelLogTable({
             })}
           </p>
         </div>
-        {loggableVehicles.length > 0 ? (
-          <FuelEntryFormDialog
-            companyId={companyId}
-            createdBy={profileId}
-            vehicles={loggableVehicles}
-            defaultVehicleId={defaultVehicleId}
-            trigger={
-              <Button>
-                <Plus className="size-4" />
-                {t("table.addButton")}
-              </Button>
-            }
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportButton
+            dataset="fuel"
+            filters={{ vehicleId: vehicleFilter }}
+            disabled={filtered.length === 0}
           />
-        ) : null}
+          {loggableVehicles.length > 0 ? (
+            <FuelEntryFormDialog
+              companyId={companyId}
+              createdBy={profileId}
+              vehicles={loggableVehicles}
+              defaultVehicleId={defaultVehicleId}
+              trigger={
+                <Button>
+                  <Plus className="size-4" />
+                  {t("table.addButton")}
+                </Button>
+              }
+            />
+          ) : null}
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

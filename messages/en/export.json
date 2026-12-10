@@ -24,6 +24,16 @@
     "description": "Description",
     "date": "Date",
     "category": "Category",
-    "amount": "Amount ({currency})"
+    "amount": "Amount ({currency})",
+    "liters": "Liters",
+    "pricePerLiter": "Price per liter ({currency})",
+    "totalCost": "Total cost ({currency})",
+    "fullTank": "Full tank",
+    "consumption": "Consumption (L/100 km)",
+    "station": "Station"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No"
   }
 }

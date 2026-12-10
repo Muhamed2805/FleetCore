@@ -23,7 +23,7 @@ import {
   damageStatusBadgeVariant,
   damageStatusLabels,
 } from "@/lib/damage-reports";
-import { formatCurrency } from "@/lib/expenses";
+import { formatCurrency } from "@/lib/currency";
 import {
   computeConsumption,
   formatConsumption,
@@ -343,7 +343,7 @@ export default async function VehicleDetailPage({
                           </span>
                         </div>
                         <span className="text-sm font-medium tabular-nums">
-                          {formatCurrency(entry.total_cost)}
+                          {formatCurrency(entry.total_cost, profile.currency)}
                         </span>
                       </li>
                     );
@@ -420,7 +420,7 @@ export default async function VehicleDetailPage({
                     <span className="text-xs text-muted-foreground">
                       {formatDate(record.completed_date ?? record.scheduled_date)}
                       {record.cost != null
-                        ? ` · ${formatCurrency(record.cost)}`
+                        ? ` · ${formatCurrency(record.cost, profile.currency)}`
                         : ""}
                     </span>
                   </div>

@@ -16,6 +16,10 @@
   "companyName": {
     "label": "Firmenname"
   },
+  "currency": {
+    "label": "Währung",
+    "hint": "Alle Beträge in der App werden in dieser Währung angezeigt. Bereits erfasste Beträge behalten ihren Wert; nur die angezeigte Währung ändert sich."
+  },
   "password": {
     "title": "Passwort",
     "description": "Geben Sie Ihr aktuelles Passwort ein, um ein neues festzulegen.",
@@ -29,13 +33,14 @@
   },
   "company": {
     "title": "Unternehmen",
-    "description": "Ihr gesamtes Team sieht den Firmennamen."
+    "description": "Ihr gesamtes Team sieht den Firmennamen und die Währung."
   },
   "errors": {
     "notSignedIn": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
     "notAllowed": "Nur Administratoren können den Firmennamen ändern.",
     "invalidName": "Geben Sie einen Namen mit höchstens 100 Zeichen ein.",
     "invalidCompanyName": "Geben Sie einen Firmennamen mit höchstens 100 Zeichen ein.",
-    "generic": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    "generic": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+    "notAllowedCurrency": "Nur Administratoren können die Währung ändern."
   }
 }

@@ -16,6 +16,10 @@
   "companyName": {
     "label": "Bedrijfsnaam"
   },
+  "currency": {
+    "label": "Valuta",
+    "hint": "Alle bedragen in de app worden in deze valuta getoond. Al ingevoerde bedragen behouden hun waarde; alleen de getoonde valuta verandert."
+  },
   "password": {
     "title": "Wachtwoord",
     "description": "Vul je huidige wachtwoord in om een nieuw te kiezen.",
@@ -29,13 +33,14 @@
   },
   "company": {
     "title": "Bedrijf",
-    "description": "Je hele team ziet de bedrijfsnaam."
+    "description": "Je hele team ziet de bedrijfsnaam en de valuta."
   },
   "errors": {
     "notSignedIn": "Je sessie is verlopen. Log opnieuw in.",
     "notAllowed": "Alleen beheerders kunnen de bedrijfsnaam wijzigen.",
     "invalidName": "Vul een naam in van maximaal 100 tekens.",
     "invalidCompanyName": "Vul een bedrijfsnaam in van maximaal 100 tekens.",
-    "generic": "Opslaan is mislukt. Probeer het opnieuw."
+    "generic": "Opslaan is mislukt. Probeer het opnieuw.",
+    "notAllowedCurrency": "Alleen beheerders kunnen de valuta wijzigen."
   }
 }

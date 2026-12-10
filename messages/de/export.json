@@ -24,6 +24,16 @@
     "description": "Beschreibung",
     "date": "Datum",
     "category": "Kategorie",
-    "amount": "Betrag ({currency})"
+    "amount": "Betrag ({currency})",
+    "liters": "Liter",
+    "pricePerLiter": "Preis pro Liter ({currency})",
+    "totalCost": "Gesamtbetrag ({currency})",
+    "fullTank": "Vollgetankt",
+    "consumption": "Verbrauch (L/100 km)",
+    "station": "Tankstelle"
+  },
+  "values": {
+    "yes": "Ja",
+    "no": "Nein"
   }
 }

@@ -24,6 +24,16 @@
     "description": "Opis",
     "date": "Datum",
     "category": "Kategorija",
-    "amount": "Iznos ({currency})"
+    "amount": "Iznos ({currency})",
+    "liters": "Litre",
+    "pricePerLiter": "Cijena po litri ({currency})",
+    "totalCost": "Ukupan iznos ({currency})",
+    "fullTank": "Pun spremnik",
+    "consumption": "Potrošnja (L/100 km)",
+    "station": "Benzinska postaja"
+  },
+  "values": {
+    "yes": "Da",
+    "no": "Ne"
   }
 }

@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
-import { formatCurrency } from "@/lib/expenses";
+import { DEFAULT_CURRENCY, formatCurrency } from "@/lib/currency";
 import { getCurrentProfile } from "@/lib/supabase/queries";
 import { createClient } from "@/lib/supabase/server";
 import type { VehicleType } from "@/lib/supabase/types";
@@ -151,7 +151,10 @@ export default async function DashboardPage() {
         />
         <StatCard
           title={t("overview.stats.expensesThisMonth")}
-          value={formatCurrency(expensesThisMonthTotal)}
+          value={formatCurrency(
+            expensesThisMonthTotal,
+            profile?.currency ?? DEFAULT_CURRENCY
+          )}
           icon={Receipt}
           tone="emerald"
         />

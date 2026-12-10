@@ -24,6 +24,16 @@
     "description": "Beskrivning",
     "date": "Datum",
     "category": "Kategori",
-    "amount": "Belopp ({currency})"
+    "amount": "Belopp ({currency})",
+    "liters": "Liter",
+    "pricePerLiter": "Pris per liter ({currency})",
+    "totalCost": "Totalbelopp ({currency})",
+    "fullTank": "Fulltankad",
+    "consumption": "Förbrukning (L/100 km)",
+    "station": "Bensinstation"
+  },
+  "values": {
+    "yes": "Ja",
+    "no": "Nej"
   }
 }

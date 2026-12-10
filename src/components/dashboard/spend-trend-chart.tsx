@@ -3,8 +3,8 @@
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { useFormatCurrency } from "@/components/currency-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/expenses";
 
 const CHART_HEIGHT = 180;
 const CHART_WIDTH = 480;
@@ -18,6 +18,7 @@ export function SpendTrendChart({
   data: { label: string; total: number }[];
 }) {
   const t = useTranslations("dashboardShell");
+  const formatCurrency = useFormatCurrency();
   const titleId = useId();
   const [hovered, setHovered] = useState<number | null>(null);
 

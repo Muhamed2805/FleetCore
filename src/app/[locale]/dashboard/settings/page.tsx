@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { CurrencyForm } from "@/components/settings/currency-form";
 import { NameForm } from "@/components/settings/name-form";
 import { PasswordForm } from "@/components/settings/password-form";
 import { Badge } from "@/components/ui/badge";
@@ -76,8 +77,9 @@ export default async function SettingsPage() {
             <CardTitle>{t("company.title")}</CardTitle>
             <CardDescription>{t("company.description")}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-6">
             <NameForm field="companyName" initialValue={profile.companyName ?? ""} />
+            <CurrencyForm initialValue={profile.currency} />
           </CardContent>
         </Card>
       ) : null}

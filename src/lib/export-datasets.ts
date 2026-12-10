@@ -2,12 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
 import { buildCsv, type CsvColumn } from "@/lib/csv";
+import type { Currency } from "@/lib/currency";
 import {
-  CURRENCY,
   filterExpenses,
   getExpenseCategoryLabels,
 } from "@/lib/expenses";
 import type { ExportDataset } from "@/lib/export";
+import { computeConsumption, pricePerLiter } from "@/lib/fuel";
 import {
   filterMaintenanceRecords,
   getMaintenanceStatusLabels,
@@ -31,6 +32,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 type ExportInput = {
   supabase: Supabase;
   locale: string;
+  // The company's currency, named in the money column headers.
+  currency: Currency;
   params: URLSearchParams;
 };
 
@@ -93,7 +96,15 @@ const filterSchemas = {
   expenses: z.object({
     category: z.enum(Constants.public.Enums.expense_category).optional(),
   }),
+  fuel: z.object({
+    vehicleId: z.uuid().optional(),
+  }),
 };
+
+function round(value: number, digits: number) {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
 
 async function exportVehicles(
   { supabase, locale }: ExportInput,
@@ -147,7 +158,7 @@ async function exportVehicles(
 }
 
 async function exportMaintenance(
-  { supabase, locale }: ExportInput,
+  { supabase, locale, currency }: ExportInput,
   filters: z.infer<typeof filterSchemas.maintenance>
 ) {
   const [t, tMaintenance] = await Promise.all([
@@ -187,7 +198,7 @@ async function exportMaintenance(
     { header: t("columns.scheduledDate"), value: (r) => r.scheduled_date },
     { header: t("columns.completedDate"), value: (r) => r.completed_date },
     {
-      header: t("columns.cost", { currency: CURRENCY }),
+      header: t("columns.cost", { currency }),
       value: (r) => r.cost,
       money: true,
     },
@@ -204,7 +215,7 @@ async function exportMaintenance(
 }
 
 async function exportExpenses(
-  { supabase, locale }: ExportInput,
+  { supabase, locale, currency }: ExportInput,
   filters: z.infer<typeof filterSchemas.expenses>
 ) {
   const [t, tExpenses] = await Promise.all([
@@ -243,13 +254,82 @@ async function exportExpenses(
     },
     { header: t("columns.description"), value: (e) => e.description },
     {
-      header: t("columns.amount", { currency: CURRENCY }),
+      header: t("columns.amount", { currency }),
       value: (e) => e.amount,
       money: true,
     },
   ];
 
   return buildCsv(columns, filterExpenses(expenses, filters), locale);
+}
+
+async function exportFuel(
+  { supabase, locale, currency }: ExportInput,
+  filters: z.infer<typeof filterSchemas.fuel>
+) {
+  const t = await getTranslations({ locale, namespace: "export" });
+  const [entries, vehicles] = await Promise.all([
+    fetchAll((from, to) =>
+      supabase
+        .from("fuel_entries")
+        .select("*", { count: "exact" })
+        .order("filled_on", { ascending: false })
+        .order("odometer", { ascending: false })
+        .order("id")
+        .range(from, to)
+    ),
+    fetchVehicleNames(supabase),
+  ]);
+  // Worked out over every fill-up, as on the fuel page, so a filter
+  // doesn't change the figures.
+  const consumption = computeConsumption(entries).byEntry;
+
+  const columns: CsvColumn<Tables<"fuel_entries">>[] = [
+    { header: t("columns.date"), value: (e) => e.filled_on },
+    {
+      header: t("columns.vehicle"),
+      value: (e) => {
+        const vehicle = vehicles.get(e.vehicle_id);
+        return vehicle ? `${vehicle.make} ${vehicle.model}` : null;
+      },
+    },
+    {
+      header: t("columns.licensePlate"),
+      value: (e) => vehicles.get(e.vehicle_id)?.license_plate ?? null,
+    },
+    { header: t("columns.odometer"), value: (e) => e.odometer },
+    { header: t("columns.liters"), value: (e) => e.liters },
+    {
+      header: t("columns.pricePerLiter", { currency }),
+      value: (e) => {
+        const price = pricePerLiter(e);
+        return price != null ? round(price, 3) : null;
+      },
+    },
+    {
+      header: t("columns.totalCost", { currency }),
+      value: (e) => e.total_cost,
+      money: true,
+    },
+    {
+      header: t("columns.fullTank"),
+      value: (e) => (e.full_tank ? t("values.yes") : t("values.no")),
+    },
+    {
+      header: t("columns.consumption"),
+      value: (e) => {
+        const value = consumption.get(e.id);
+        return value != null ? round(value, 2) : null;
+      },
+    },
+    { header: t("columns.station"), value: (e) => e.station },
+    { header: t("columns.notes"), value: (e) => e.notes },
+  ];
+
+  const rows = filters.vehicleId
+    ? entries.filter((e) => e.vehicle_id === filters.vehicleId)
+    : entries;
+  return buildCsv(columns, rows, locale);
 }
 
 // Returns the CSV, or null when the query string has an invalid filter.
@@ -268,6 +348,10 @@ export async function buildExport(dataset: ExportDataset, input: ExportInput) {
     case "expenses": {
       const filters = filterSchemas.expenses.safeParse(raw);
       return filters.success ? exportExpenses(input, filters.data) : null;
+    }
+    case "fuel": {
+      const filters = filterSchemas.fuel.safeParse(raw);
+      return filters.success ? exportFuel(input, filters.data) : null;
     }
   }
 }

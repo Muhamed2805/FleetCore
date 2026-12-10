@@ -4,6 +4,7 @@ import { Fuel, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { useFormatCurrency } from "@/components/currency-provider";
 import { ExportButton } from "@/components/dashboard/export-button";
 import { ExpenseFormDialog } from "@/components/expenses/expense-form-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +28,6 @@ import {
 } from "@/components/ui/table";
 import {
   filterExpenses,
-  formatCurrency,
   getExpenseCategoryLabels,
 } from "@/lib/expenses";
 import { Link } from "@/i18n/navigation";
@@ -58,6 +58,7 @@ export function ExpensesTable({
   canManage: boolean;
 }) {
   const t = useTranslations("expenses");
+  const formatCurrency = useFormatCurrency();
   const tCommon = useTranslations("common");
   const expenseCategoryLabels = getExpenseCategoryLabels(t);
   const [categoryFilter, setCategoryFilter] = useState("all");

@@ -24,6 +24,16 @@
     "description": "Omschrijving",
     "date": "Datum",
     "category": "Categorie",
-    "amount": "Bedrag ({currency})"
+    "amount": "Bedrag ({currency})",
+    "liters": "Liter",
+    "pricePerLiter": "Prijs per liter ({currency})",
+    "totalCost": "Totaalbedrag ({currency})",
+    "fullTank": "Volgetankt",
+    "consumption": "Verbruik (L/100 km)",
+    "station": "Tankstation"
+  },
+  "values": {
+    "yes": "Ja",
+    "no": "Nee"
   }
 }

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactElement } from "react";
 
 import { useRouter } from "@/i18n/navigation";
+import { useFormatCurrency } from "@/components/currency-provider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,7 +25,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { formatCurrency } from "@/lib/expenses";
 import { formatKm, type FuelEntry } from "@/lib/fuel";
 import { createClient } from "@/lib/supabase/client";
 import { vehicleLabel } from "@/lib/vehicles";
@@ -86,6 +86,7 @@ export function FuelEntryFormDialog({
 }) {
   const router = useRouter();
   const t = useTranslations("fuel");
+  const formatCurrency = useFormatCurrency();
   const tCommon = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<FormValues>(() =>

@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2, Wrench } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { useFormatCurrency } from "@/components/currency-provider";
 import { ExportButton } from "@/components/dashboard/export-button";
 import { MaintenanceFormDialog } from "@/components/maintenance/maintenance-form-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +35,6 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/types";
 import { formatDate, vehicleLabel } from "@/lib/vehicles";
-import { formatCurrency } from "@/lib/expenses";
 
 type MaintenanceRecord =
   Database["public"]["Tables"]["maintenance_records"]["Row"];
@@ -60,6 +60,7 @@ export function MaintenanceTable({
   canManage: boolean;
 }) {
   const t = useTranslations("maintenance");
+  const formatCurrency = useFormatCurrency();
   const tCommon = useTranslations("common");
   const maintenanceTypeLabels = getMaintenanceTypeLabels(t);
   const maintenanceStatusLabels = getMaintenanceStatusLabels(t);

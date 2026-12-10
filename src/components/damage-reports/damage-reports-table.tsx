@@ -4,6 +4,7 @@ import { Eye, Plus, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
+import { useFormatCurrency } from "@/components/currency-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,7 +32,6 @@ import {
   getDamageSeverityLabels,
   getDamageStatusLabels,
 } from "@/lib/damage-reports";
-import { formatCurrency } from "@/lib/expenses";
 import { formatDate, vehicleLabel } from "@/lib/vehicles";
 
 type VehicleOption = {
@@ -55,6 +55,7 @@ export function DamageReportsTable({
   canManage: boolean;
 }) {
   const t = useTranslations("damageReports");
+  const formatCurrency = useFormatCurrency();
   const tCommon = useTranslations("common");
   const [statusFilter, setStatusFilter] = useState("all");
   const [vehicleFilter, setVehicleFilter] = useState("all");

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 
+import { isCurrency } from "@/lib/currency";
 import { getCurrentProfile } from "@/lib/supabase/queries";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,6 +53,28 @@ export async function updateCompanyName(name: string) {
   const { data, error } = await supabase
     .from("companies")
     .update({ name: parsed.data })
+    .eq("id", profile.company_id)
+    .select("id");
+  if (error || !data?.length) return { error: t("errors.generic") };
+
+  refreshDashboard();
+  return { success: true };
+}
+
+// Every amount in the dashboard is shown in this currency, so the whole
+// layout is refreshed. Admins only, like the company name; the
+// companies_currency_check constraint holds the same list.
+export async function updateCompanyCurrency(currency: string) {
+  const t = await getTranslations("settings");
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: t("errors.notSignedIn") };
+  if (profile.role !== "admin") return { error: t("errors.notAllowedCurrency") };
+  if (!isCurrency(currency)) return { error: t("errors.generic") };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("companies")
+    .update({ currency })
     .eq("id", profile.company_id)
     .select("id");
   if (error || !data?.length) return { error: t("errors.generic") };

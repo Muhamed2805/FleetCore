@@ -16,6 +16,10 @@
   "companyName": {
     "label": "Company name"
   },
+  "currency": {
+    "label": "Currency",
+    "hint": "Every amount in the app is shown in this currency. Amounts already entered keep their value; only the currency shown changes."
+  },
   "password": {
     "title": "Password",
     "description": "Enter your current password to choose a new one.",
@@ -29,13 +33,14 @@
   },
   "company": {
     "title": "Company",
-    "description": "Your whole team sees the company name."
+    "description": "Your whole team sees the company name and currency."
   },
   "errors": {
     "notSignedIn": "Your session has expired. Log in again.",
     "notAllowed": "Only admins can change the company name.",
     "invalidName": "Enter a name of up to 100 characters.",
     "invalidCompanyName": "Enter a company name of up to 100 characters.",
-    "generic": "Couldn't save. Try again."
+    "generic": "Couldn't save. Try again.",
+    "notAllowedCurrency": "Only admins can change the currency."
   }
 }

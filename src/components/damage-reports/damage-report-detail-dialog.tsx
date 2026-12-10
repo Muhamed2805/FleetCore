@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactElement } from "react";
 
+import { useFormatCurrency } from "@/components/currency-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
@@ -30,7 +31,7 @@ import {
   getDamageSeverityLabels,
   getDamageStatusLabels,
 } from "@/lib/damage-reports";
-import { getExpenseCategoryLabels, formatCurrency } from "@/lib/expenses";
+import { getExpenseCategoryLabels } from "@/lib/expenses";
 import { deleteDamageReportWithFiles } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/client";
 import type { Database, DamageReportStatus } from "@/lib/supabase/types";
@@ -66,6 +67,7 @@ export function DamageReportDetailDialog({
   trigger: ReactElement;
 }) {
   const t = useTranslations("damageReports");
+  const formatCurrency = useFormatCurrency();
   const tCommon = useTranslations("common");
   const tExpenses = useTranslations("expenses");
   const router = useRouter();

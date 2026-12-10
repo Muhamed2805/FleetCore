@@ -16,6 +16,10 @@
   "companyName": {
     "label": "Naziv tvrtke"
   },
+  "currency": {
+    "label": "Valuta",
+    "hint": "Svi iznosi u aplikaciji prikazuju se u ovoj valuti. Već uneseni iznosi ostaju isti, mijenja se samo prikazana valuta."
+  },
   "password": {
     "title": "Lozinka",
     "description": "Unesite trenutačnu lozinku kako biste odabrali novu.",
@@ -29,13 +33,14 @@
   },
   "company": {
     "title": "Tvrtka",
-    "description": "Naziv tvrtke vidi cijeli tim."
+    "description": "Naziv tvrtke i valutu vidi cijeli tim."
   },
   "errors": {
     "notSignedIn": "Sesija je istekla. Ponovno se prijavite.",
     "notAllowed": "Samo administratori mogu mijenjati naziv tvrtke.",
     "invalidName": "Unesite ime do 100 znakova.",
     "invalidCompanyName": "Unesite naziv tvrtke do 100 znakova.",
-    "generic": "Spremanje nije uspjelo. Pokušajte ponovno."
+    "generic": "Spremanje nije uspjelo. Pokušajte ponovno.",
+    "notAllowedCurrency": "Samo administratori mogu mijenjati valutu."
   }
 }
