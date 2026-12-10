@@ -16,30 +16,35 @@ export const metadata: Metadata = { title: "Damage reports" };
 
 export default async function DamageReportsPage() {
   const t = await getTranslations("damageReports");
-  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+
+  const [
+    profile,
+    { data: reports },
+    { data: photos },
+    { data: vehicles },
+    { data: profiles },
+  ] = await Promise.all([
+    getCurrentProfile(),
+    supabase
+      .from("damage_reports")
+      .select("*")
+      .order("reported_at", { ascending: false }),
+    supabase
+      .from("damage_report_photos")
+      .select("*")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("vehicles")
+      .select("id, make, model, license_plate")
+      .order("make"),
+    supabase.from("profiles").select("id, full_name"),
+  ]);
+
   if (!profile) {
     redirect({ href: "/login", locale: await getLocale() });
     return null;
   }
-
-  const supabase = await createClient();
-
-  const [{ data: reports }, { data: photos }, { data: vehicles }, { data: profiles }] =
-    await Promise.all([
-      supabase
-        .from("damage_reports")
-        .select("*")
-        .order("reported_at", { ascending: false }),
-      supabase
-        .from("damage_report_photos")
-        .select("*")
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("vehicles")
-        .select("id, make, model, license_plate")
-        .order("make"),
-      supabase.from("profiles").select("id, full_name"),
-    ]);
 
   const expenseIds = (reports ?? [])
     .map((report) => report.expense_id)

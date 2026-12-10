@@ -21,16 +21,11 @@ export const metadata: Metadata = { title: "Documents" };
 
 export default async function DocumentsPage() {
   const t = await getTranslations("documents");
-  const profile = await getCurrentProfile();
-  if (!profile) {
-    redirect({ href: "/login", locale: await getLocale() });
-    return null;
-  }
-
   const supabase = await createClient();
 
-  const [{ data: documents }, { data: vehicles }, { data: profiles }] =
+  const [profile, { data: documents }, { data: vehicles }, { data: profiles }] =
     await Promise.all([
+      getCurrentProfile(),
       supabase
         .from("vehicle_documents")
         .select("*")
@@ -43,6 +38,11 @@ export default async function DocumentsPage() {
         .order("make"),
       supabase.from("profiles").select("id, full_name"),
     ]);
+
+  if (!profile) {
+    redirect({ href: "/login", locale: await getLocale() });
+    return null;
+  }
 
   const documentPaths = (documents ?? []).map((doc) => doc.file_path);
   const { data: signedUrls } =

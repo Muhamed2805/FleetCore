@@ -51,22 +51,19 @@ export default async function VehicleDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const t = await getTranslations("vehicles");
-  const tCommon = await getTranslations("common");
-  const tMaintenance = await getTranslations("maintenance");
-  const tFuel = await getTranslations("fuel");
+  const [t, tCommon, tMaintenance, tFuel] = await Promise.all([
+    getTranslations("vehicles"),
+    getTranslations("common"),
+    getTranslations("maintenance"),
+    getTranslations("fuel"),
+  ]);
   const vehicleTypeLabels = getVehicleTypeLabels(t);
   const vehicleStatusLabels = getVehicleStatusLabels(t);
   const maintenanceStatusLabels = getMaintenanceStatusLabels(tMaintenance);
-  const profile = await getCurrentProfile();
-  if (!profile) {
-    redirect({ href: "/login", locale: await getLocale() });
-    return null;
-  }
-
   const supabase = await createClient();
 
   const [
+    profile,
     { data: vehicle },
     { data: documents },
     { data: drivers },
@@ -74,6 +71,7 @@ export default async function VehicleDetailPage({
     { data: damageReports },
     { data: fuelEntries },
   ] = await Promise.all([
+    getCurrentProfile(),
     supabase.from("vehicles").select("*").eq("id", id).single(),
     supabase
       .from("vehicle_documents")
@@ -98,6 +96,11 @@ export default async function VehicleDetailPage({
       .order("filled_on", { ascending: false })
       .order("odometer", { ascending: false }),
   ]);
+
+  if (!profile) {
+    redirect({ href: "/login", locale: await getLocale() });
+    return null;
+  }
 
   if (!vehicle) {
     notFound();

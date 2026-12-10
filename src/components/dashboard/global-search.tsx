@@ -14,12 +14,27 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { useRouter } from "@/i18n/navigation";
-import type { SearchItem } from "@/lib/supabase/queries";
+import { getSearchIndex, type SearchItem } from "@/lib/search";
+import { createClient } from "@/lib/supabase/client";
 
-export function GlobalSearch({ items }: { items: SearchItem[] }) {
+export function GlobalSearch() {
   const t = useTranslations("dashboardShell");
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [items, setItems] = useState<SearchItem[] | null>(null);
+
+  // Fetched on every open, so the results are fresh; the last results stay
+  // on screen while the new ones load.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    getSearchIndex(createClient()).then((next) => {
+      if (!cancelled) setItems(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -42,8 +57,10 @@ export function GlobalSearch({ items }: { items: SearchItem[] }) {
     maintenance: t("searchGroups.maintenance"),
   };
 
-  const vehicles = items.filter((item) => item.group === "vehicles");
-  const maintenance = items.filter((item) => item.group === "maintenance");
+  const vehicles = (items ?? []).filter((item) => item.group === "vehicles");
+  const maintenance = (items ?? []).filter(
+    (item) => item.group === "maintenance"
+  );
 
   return (
     <>
@@ -75,7 +92,9 @@ export function GlobalSearch({ items }: { items: SearchItem[] }) {
       >
         <CommandInput placeholder={t("search.placeholder")} />
         <CommandList>
-          <CommandEmpty>{t("search.empty")}</CommandEmpty>
+          <CommandEmpty>
+            {items === null ? t("search.loading") : t("search.empty")}
+          </CommandEmpty>
           {vehicles.length > 0 ? (
             <CommandGroup heading={groupLabels.vehicles}>
               {vehicles.map((item) => (

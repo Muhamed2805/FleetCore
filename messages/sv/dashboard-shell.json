@@ -46,7 +46,8 @@
     "dialogTitle": "Sök",
     "dialogDescription": "Sök fordon och underhållsjobb",
     "placeholder": "Sök fordon, skyltar, underhåll…",
-    "empty": "Inga resultat hittades."
+    "empty": "Inga resultat hittades.",
+    "loading": "Laddar…"
   },
   "searchGroups": {
     "vehicles": "Fordon",

@@ -2,6 +2,8 @@ import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 
+// The profile and the company name in one round trip. Cached per request,
+// so the layout and the page share it.
 export const getCurrentProfile = cache(async function getCurrentProfile() {
   const supabase = await createClient();
   const {
@@ -14,7 +16,9 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, role, company_id")
+    .select(
+      "id, full_name, role, company_id, company:companies!profiles_company_id_fkey(name)"
+    )
     .eq("id", user.id)
     .single();
 
@@ -22,77 +26,22 @@ export const getCurrentProfile = cache(async function getCurrentProfile() {
     return null;
   }
 
-  const { data: company } = await supabase
-    .from("companies")
-    .select("name")
-    .eq("id", profile.company_id)
-    .single();
-
-  return { ...profile, email: user.email, companyName: company?.name ?? null };
+  const { company, ...rest } = profile;
+  return { ...rest, email: user.email, companyName: company?.name ?? null };
 });
 
-export type SearchItem = {
-  id: string;
-  title: string;
-  subtitle: string;
-  group: "vehicles" | "maintenance";
-  href: string;
-};
-
-export const getSearchIndex = cache(async function getSearchIndex(): Promise<
-  SearchItem[]
-> {
-  const supabase = await createClient();
-
-  const [{ data: vehicles }, { data: maintenanceRecords }] = await Promise.all([
-    supabase
-      .from("vehicles")
-      .select("id, make, model, license_plate"),
-    supabase
-      .from("maintenance_records")
-      .select("id, title, vehicle_id"),
-  ]);
-
-  const vehicleById = new Map((vehicles ?? []).map((v) => [v.id, v]));
-
-  const vehicleItems: SearchItem[] = (vehicles ?? []).map((vehicle) => ({
-    id: vehicle.id,
-    title: `${vehicle.make} ${vehicle.model}`,
-    subtitle: vehicle.license_plate,
-    group: "vehicles",
-    href: `/dashboard/vehicles/${vehicle.id}`,
-  }));
-
-  const maintenanceItems: SearchItem[] = (maintenanceRecords ?? []).map(
-    (record) => {
-      const vehicle = vehicleById.get(record.vehicle_id);
-      return {
-        id: record.id,
-        title: record.title,
-        subtitle: vehicle ? `${vehicle.make} ${vehicle.model}` : "",
-        group: "maintenance",
-        href: "/dashboard/maintenance",
-      };
-    }
-  );
-
-  return [...vehicleItems, ...maintenanceItems];
-});
-
+// Row level security limits notifications to the signed-in recipient, so
+// this needs no user lookup of its own and can run alongside
+// getCurrentProfile().
 export async function getNotificationsSummary() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { notifications: [], unreadCount: 0 };
-  }
 
   const [{ data: notifications }, { count: unreadCount }] = await Promise.all([
     supabase
       .from("notifications")
-      .select("*")
+      .select(
+        "*, vehicle:vehicles!notifications_vehicle_id_fkey(make, model, license_plate)"
+      )
       .order("created_at", { ascending: false })
       .limit(10),
     supabase
@@ -101,21 +50,8 @@ export async function getNotificationsSummary() {
       .eq("is_read", false),
   ]);
 
-  const vehicleIds = [...new Set((notifications ?? []).map((n) => n.vehicle_id))];
-  const { data: vehicles } =
-    vehicleIds.length > 0
-      ? await supabase
-          .from("vehicles")
-          .select("id, make, model, license_plate")
-          .in("id", vehicleIds)
-      : { data: [] };
-  const vehicleById = new Map((vehicles ?? []).map((v) => [v.id, v]));
-
   return {
-    notifications: (notifications ?? []).map((notification) => ({
-      ...notification,
-      vehicle: vehicleById.get(notification.vehicle_id) ?? null,
-    })),
+    notifications: notifications ?? [],
     unreadCount: unreadCount ?? 0,
   };
 }

@@ -31,7 +31,6 @@ function monthLabel(date: Date) {
 
 export default async function DashboardPage() {
   const t = await getTranslations("dashboardShell");
-  const profile = await getCurrentProfile();
   const supabase = await createClient();
 
   const startOfMonth = new Date();
@@ -44,12 +43,14 @@ export default async function DashboardPage() {
   const sixMonthsAgoStr = sixMonthsAgo.toISOString().slice(0, 10);
 
   const [
+    profile,
     { data: vehicles },
     { count: openMaintenanceCount },
     { data: expensesThisMonth },
     { data: expensesLast6Months },
     { data: maintenanceLast6Months },
   ] = await Promise.all([
+    getCurrentProfile(),
     supabase
       .from("vehicles")
       .select("type, registration_expiry, insurance_expiry, inspection_expiry"),

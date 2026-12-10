@@ -46,7 +46,8 @@
     "dialogTitle": "Suche",
     "dialogDescription": "Fahrzeuge und Wartungsaufträge durchsuchen",
     "placeholder": "Fahrzeuge, Kennzeichen, Wartung durchsuchen…",
-    "empty": "Keine Ergebnisse gefunden."
+    "empty": "Keine Ergebnisse gefunden.",
+    "loading": "Wird geladen…"
   },
   "searchGroups": {
     "vehicles": "Fahrzeuge",

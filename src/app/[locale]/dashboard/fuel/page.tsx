@@ -11,27 +11,31 @@ export const metadata: Metadata = { title: "Fuel" };
 export default async function FuelPage({
   searchParams,
 }: PageProps<"/[locale]/dashboard/fuel">) {
-  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+
+  const [
+    profile,
+    { vehicle: vehicleParam },
+    { data: entries },
+    { data: vehicles },
+  ] = await Promise.all([
+    getCurrentProfile(),
+    searchParams,
+    supabase
+      .from("fuel_entries")
+      .select("*")
+      .order("filled_on", { ascending: false })
+      .order("odometer", { ascending: false }),
+    supabase
+      .from("vehicles")
+      .select("id, make, model, license_plate, odometer, assigned_driver_id")
+      .order("make"),
+  ]);
+
   if (!profile) {
     redirect({ href: "/login", locale: await getLocale() });
     return null;
   }
-
-  const supabase = await createClient();
-
-  const [{ vehicle: vehicleParam }, { data: entries }, { data: vehicles }] =
-    await Promise.all([
-      searchParams,
-      supabase
-        .from("fuel_entries")
-        .select("*")
-        .order("filled_on", { ascending: false })
-        .order("odometer", { ascending: false }),
-      supabase
-        .from("vehicles")
-        .select("id, make, model, license_plate, odometer, assigned_driver_id")
-        .order("make"),
-    ]);
 
   const canManage = profile.role === "admin" || profile.role === "fleet_manager";
   // Mirrors the insert policy on fuel_entries.

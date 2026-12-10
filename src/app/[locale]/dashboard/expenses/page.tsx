@@ -9,16 +9,15 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Expenses" };
 
 export default async function ExpensesPage() {
-  const profile = await getCurrentProfile();
-  if (!profile) {
-    redirect({ href: "/login", locale: await getLocale() });
-    return null;
-  }
-
   const supabase = await createClient();
 
-  const [{ data: expenses }, { data: vehicles }, { data: fuelLinks }] =
-    await Promise.all([
+  const [
+    profile,
+    { data: expenses },
+    { data: vehicles },
+    { data: fuelLinks },
+  ] = await Promise.all([
+    getCurrentProfile(),
     supabase
       .from("expenses")
       .select("*")
@@ -33,6 +32,11 @@ export default async function ExpensesPage() {
       .select("expense_id")
       .not("expense_id", "is", null),
   ]);
+
+  if (!profile) {
+    redirect({ href: "/login", locale: await getLocale() });
+    return null;
+  }
 
   const canManage = profile.role === "admin" || profile.role === "fleet_manager";
 

@@ -46,7 +46,8 @@
     "dialogTitle": "Pretraga",
     "dialogDescription": "Pretražite vozila i naloge za održavanje",
     "placeholder": "Pretražite vozila, registarske oznake, održavanje…",
-    "empty": "Nema rezultata."
+    "empty": "Nema rezultata.",
+    "loading": "Učitavanje…"
   },
   "searchGroups": {
     "vehicles": "Vozila",

@@ -46,7 +46,8 @@
     "dialogTitle": "Search",
     "dialogDescription": "Search vehicles and maintenance jobs",
     "placeholder": "Search vehicles, plates, maintenance…",
-    "empty": "No results found."
+    "empty": "No results found.",
+    "loading": "Loading…"
   },
   "searchGroups": {
     "vehicles": "Vehicles",

@@ -9,16 +9,11 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Maintenance" };
 
 export default async function MaintenancePage() {
-  const profile = await getCurrentProfile();
-  if (!profile) {
-    redirect({ href: "/login", locale: await getLocale() });
-    return null;
-  }
-
   const supabase = await createClient();
 
-  const [{ data: records }, { data: vehicles }, { data: staff }] =
+  const [profile, { data: records }, { data: vehicles }, { data: staff }] =
     await Promise.all([
+      getCurrentProfile(),
       supabase
         .from("maintenance_records")
         .select("*")
@@ -29,6 +24,11 @@ export default async function MaintenancePage() {
         .order("make"),
       supabase.from("profiles").select("id, full_name"),
     ]);
+
+  if (!profile) {
+    redirect({ href: "/login", locale: await getLocale() });
+    return null;
+  }
 
   const canManage =
     profile.role === "admin" ||

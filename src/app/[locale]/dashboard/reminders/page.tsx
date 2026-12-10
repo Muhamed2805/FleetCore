@@ -19,44 +19,26 @@ export const metadata: Metadata = { title: "Reminders" };
 
 export default async function RemindersPage() {
   const t = await getTranslations("reminders");
-  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+
+  // Row level security limits both to the user's company and the user's
+  // own notifications.
+  const [profile, { data: settings }, { data: notifications }] =
+    await Promise.all([
+      getCurrentProfile(),
+      supabase.from("reminder_settings").select("*").single(),
+      supabase
+        .from("notifications")
+        .select(
+          "*, vehicle:vehicles!notifications_vehicle_id_fkey(make, model, license_plate)"
+        )
+        .order("created_at", { ascending: false }),
+    ]);
+
   if (!profile) {
     redirect({ href: "/login", locale: await getLocale() });
     return null;
   }
-
-  const supabase = await createClient();
-
-  const [{ data: settings }, { data: notifications }] = await Promise.all([
-    supabase
-      .from("reminder_settings")
-      .select("*")
-      .eq("company_id", profile.company_id)
-      .single(),
-    supabase
-      .from("notifications")
-      .select("*")
-      .order("created_at", { ascending: false }),
-  ]);
-
-  const vehicleIds = [
-    ...new Set((notifications ?? []).map((n) => n.vehicle_id)),
-  ];
-  const { data: vehicles } =
-    vehicleIds.length > 0
-      ? await supabase
-          .from("vehicles")
-          .select("id, make, model, license_plate")
-          .in("id", vehicleIds)
-      : { data: [] };
-  const vehicleById = new Map((vehicles ?? []).map((v) => [v.id, v]));
-
-  const notificationsWithVehicle = (notifications ?? []).map(
-    (notification) => ({
-      ...notification,
-      vehicle: vehicleById.get(notification.vehicle_id) ?? null,
-    })
-  );
 
   const canManage = profile.role === "admin" || profile.role === "fleet_manager";
 
@@ -91,7 +73,7 @@ export default async function RemindersPage() {
         </Card>
       ) : null}
 
-      <RemindersList notifications={notificationsWithVehicle} />
+      <RemindersList notifications={notifications ?? []} />
     </div>
   );
 }

@@ -11,15 +11,14 @@ export const metadata: Metadata = { title: "Calendar" };
 
 export default async function CalendarPage() {
   const t = await getTranslations("calendar");
-  const profile = await getCurrentProfile();
-  if (!profile) {
-    redirect({ href: "/login", locale: await getLocale() });
-    return null;
-  }
-
   const supabase = await createClient();
 
-  const [{ data: vehicles }, { data: maintenanceRecords }] = await Promise.all([
+  const [
+    profile,
+    { data: vehicles },
+    { data: maintenanceRecords },
+  ] = await Promise.all([
+    getCurrentProfile(),
     supabase
       .from("vehicles")
       .select("id, make, model, license_plate, registration_expiry, insurance_expiry, inspection_expiry"),
@@ -29,6 +28,11 @@ export default async function CalendarPage() {
       .in("status", ["scheduled", "in_progress"])
       .not("scheduled_date", "is", null),
   ]);
+
+  if (!profile) {
+    redirect({ href: "/login", locale: await getLocale() });
+    return null;
+  }
 
   const vehicleById = new Map((vehicles ?? []).map((v) => [v.id, v]));
 

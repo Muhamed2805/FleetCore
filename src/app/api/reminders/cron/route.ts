@@ -17,6 +17,10 @@ const categoryLabels: Record<NotificationCategory, string> = {
 // backlog of old reminders.
 const EMAIL_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
 
+// Emails sent at the same time. Kept low because Resend rate-limits each
+// API key to a few requests per second.
+const EMAIL_CONCURRENCY = 2;
+
 // Triggered by an external scheduler (see README) with
 // `Authorization: Bearer <CRON_SECRET>`. Scans every company (the admin
 // client has no user session, so generate_due_reminders() runs unscoped),
@@ -57,33 +61,38 @@ export async function POST(request: Request) {
   }
 
   const companyIds = [...new Set(notifications.map((n) => n.company_id))];
-  const { data: settings } = await supabase
-    .from("reminder_settings")
-    .select("company_id, email_enabled")
-    .in("company_id", companyIds);
-  const emailEnabledByCompany = new Map(
-    (settings ?? []).map((s) => [s.company_id, s.email_enabled])
-  );
-
   const vehicleIds = [...new Set(notifications.map((n) => n.vehicle_id))];
-  const { data: vehicles } = await supabase
-    .from("vehicles")
-    .select("id, make, model, license_plate")
-    .in("id", vehicleIds);
+  const [{ data: settings }, { data: vehicles }] = await Promise.all([
+    supabase
+      .from("reminder_settings")
+      .select("company_id, email_enabled")
+      .in("company_id", companyIds),
+    supabase
+      .from("vehicles")
+      .select("id, make, model, license_plate")
+      .in("id", vehicleIds),
+  ]);
+  const emailEnabled = new Set(
+    (settings ?? []).filter((s) => s.email_enabled).map((s) => s.company_id)
+  );
   const vehicleById = new Map((vehicles ?? []).map((v) => [v.id, v]));
 
-  let emailed = 0;
-
-  for (const notification of notifications) {
-    if (!emailEnabledByCompany.get(notification.company_id)) {
-      continue;
+  // One lookup per recipient, however many reminders they get.
+  const emailByRecipient = new Map<string, Promise<string | null>>();
+  function recipientEmail(recipientId: string) {
+    let email = emailByRecipient.get(recipientId);
+    if (!email) {
+      email = supabase.auth.admin
+        .getUserById(recipientId)
+        .then(({ data }) => data?.user?.email ?? null);
+      emailByRecipient.set(recipientId, email);
     }
+    return email;
+  }
 
-    const { data: userResult } = await supabase.auth.admin.getUserById(
-      notification.recipient_id
-    );
-    const email = userResult?.user?.email;
-    if (!email) continue;
+  async function send(notification: (typeof notifications)[number]) {
+    const email = await recipientEmail(notification.recipient_id);
+    if (!email) return false;
 
     const vehicle = vehicleById.get(notification.vehicle_id);
     const vehicleLabel = vehicle
@@ -96,13 +105,24 @@ export async function POST(request: Request) {
       subject: `${vehicleLabel} — ${categoryLabel} expires in ${notification.threshold_days} day${notification.threshold_days === 1 ? "" : "s"}`,
       text: `${vehicleLabel}'s ${categoryLabel} expires on ${notification.due_date}. This is a reminder sent ${notification.threshold_days} day(s) before expiration.`,
     });
+    return !result.skipped && !result.error;
+  }
 
-    if (!result.skipped && !result.error) {
-      emailed += 1;
+  const toSend = notifications.filter((n) => emailEnabled.has(n.company_id));
+  let emailed = 0;
+
+  // Sent a few at a time, and each batch is marked as sent before the next
+  // one starts, so a run cut short doesn't email the same reminders twice.
+  for (let i = 0; i < toSend.length; i += EMAIL_CONCURRENCY) {
+    const batch = toSend.slice(i, i + EMAIL_CONCURRENCY);
+    const results = await Promise.all(batch.map(send));
+    const sentIds = batch.filter((_, j) => results[j]).map((n) => n.id);
+    if (sentIds.length > 0) {
+      emailed += sentIds.length;
       await supabase
         .from("notifications")
         .update({ email_sent_at: new Date().toISOString() })
-        .eq("id", notification.id);
+        .in("id", sentIds);
     }
   }
 

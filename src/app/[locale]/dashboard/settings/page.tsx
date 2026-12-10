@@ -19,14 +19,16 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const locale = await getLocale();
-  const profile = await getCurrentProfile();
+  const [profile, t, tTeam] = await Promise.all([
+    getCurrentProfile(),
+    getTranslations("settings"),
+    getTranslations("team"),
+  ]);
   if (!profile) {
     redirect({ href: "/login", locale });
     return null;
   }
 
-  const t = await getTranslations("settings");
-  const tTeam = await getTranslations("team");
   const email = profile.email ?? "";
 
   return (

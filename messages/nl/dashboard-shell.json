@@ -46,7 +46,8 @@
     "dialogTitle": "Zoeken",
     "dialogDescription": "Zoek voertuigen en onderhoudstaken",
     "placeholder": "Zoek voertuigen, kentekens, onderhoud…",
-    "empty": "Geen resultaten gevonden."
+    "empty": "Geen resultaten gevonden.",
+    "loading": "Laden…"
   },
   "searchGroups": {
     "vehicles": "Voertuigen",

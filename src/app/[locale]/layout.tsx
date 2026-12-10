@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import { ClientMessages } from "@/components/i18n/client-messages";
 import { ThemeProvider } from "@/components/theme-provider";
 import { routing } from "@/i18n/routing";
 
@@ -55,8 +56,6 @@ export default async function RootLayout({
   }
   setRequestLocale(locale);
 
-  const messages = await getMessages();
-
   return (
     <html
       lang={locale}
@@ -64,7 +63,8 @@ export default async function RootLayout({
       className={`${inter.variable} ${jakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider messages={messages}>
+        {/* Public pages; the dashboard and invite layouts add their own. */}
+        <ClientMessages include={["common", "auth", "landing"]}>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -73,7 +73,7 @@ export default async function RootLayout({
           >
             {children}
           </ThemeProvider>
-        </NextIntlClientProvider>
+        </ClientMessages>
       </body>
     </html>
   );
