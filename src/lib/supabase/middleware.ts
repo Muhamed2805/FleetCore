@@ -69,11 +69,17 @@ export async function updateSession(
     }
   );
 
-  // Do not run logic between createServerClient and getUser() — it
+  // Do not run logic between createServerClient and getClaims() — it
   // refreshes the auth token and must run on every request.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  //
+  // getClaims() checks the JWT signature locally against the project's
+  // cached public keys instead of asking the Auth server on every request
+  // like getUser() does. The trade-off: a session revoked on the server
+  // still passes here until its JWT expires (one hour by default). That is
+  // no weaker than the data itself, since row level security also trusts
+  // the JWT until it expires, and this gate only decides redirects.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims ?? null;
 
   const { locale, path } = splitLocale(request.nextUrl.pathname);
 
